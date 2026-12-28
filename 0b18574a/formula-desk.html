@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<title>交互式公式速查台 · Excel 公式急救箱</title>
+<style>
+  :root {
+    --g900: #12372c; --g800: #1b5e45; --g700: #1f7a5a; --g600: #2a8a6c; --g100: #e6f4ee; --g50: #f3f8f6;
+    --ink: #1f2937; --muted: #6b7280; --line: #e3ebe7; --amber: #b7791f; --code: #1e3a32; --codeText: #d8f3e6;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--g50); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "微软雅黑", "Hiragino Sans GB", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.6;
+  }
+  code, .code, input, select, button { font: inherit; }
+  .mono { font-family: "SFMono-Regular", Consolas, Menlo, "Courier New", monospace; }
+
+  header {
+    background: linear-gradient(120deg, var(--g800), var(--g600));
+    color: #fff; box-shadow: 0 2px 10px rgba(18, 55, 44, .18);
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  .head-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 20px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: .5px; }
+  .sub { margin: 6px 0 0; font-size: 14px; opacity: .9; }
+  .search {
+    flex: 0 1 560px; display: flex; align-items: center; gap: 8px;
+    background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px; padding: 5px 6px 5px 20px;
+  }
+  .search input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff;
+    font-size: 16px; letter-spacing: 1px; padding: 6px 0;
+  }
+  .search input::placeholder { color: rgba(255, 255, 255, .78); }
+  .search input::-webkit-search-cancel-button { filter: invert(1); }
+  .badge {
+    flex: none; background: rgba(255, 255, 255, .22); border-radius: 999px; padding: 4px 14px;
+    font-size: 14px; white-space: nowrap;
+  }
+
+  main.wrap { padding-top: 26px; padding-bottom: 40px; }
+  .panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px 22px;
+    box-shadow: 0 1px 3px rgba(18, 55, 44, .05);
+  }
+  .panel h2 { margin: 0 0 14px; font-size: 18px; color: var(--g800); }
+  .gen-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }
+  .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select {
+    width: 100%; height: 44px; border: 1px solid #d7e2dc; border-radius: 10px; padding: 0 12px;
+    background: #fff; color: var(--ink); font-size: 15px; outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--g600); box-shadow: 0 0 0 3px rgba(42, 138, 108, .15); }
+  .gen-out {
+    margin-top: 14px; display: flex; align-items: center; gap: 12px;
+    background: var(--code); border-radius: 12px; padding: 12px 12px 12px 18px;
+  }
+  .gen-out .code { flex: 1; min-width: 0; color: var(--codeText); font-size: 15px; word-break: break-all; }
+  .gen-out .code.warn { color: #fcd34d; font-family: inherit; }
+  .gen-note { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 18px; }
+  .chip {
+    border: 1px solid #d7e2dc; background: #fff; color: #4b5563; border-radius: 999px;
+    padding: 7px 20px; font-size: 15px; letter-spacing: 2px; cursor: pointer;
+  }
+  .chip.on { background: var(--g700); border-color: var(--g700); color: #fff; font-weight: 600; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .card {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 16px;
+    display: flex; flex-direction: column; box-shadow: 0 1px 3px rgba(18, 55, 44, .05);
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .card h3 { margin: 0; font-size: 18px; line-height: 1.4; }
+  .tag {
+    flex: none; font-size: 12px; font-weight: 600; color: var(--g800); background: var(--g100);
+    border-radius: 999px; padding: 2px 10px; margin-top: 2px; white-space: nowrap;
+  }
+  .desc { margin: 8px 0 10px; color: #4b5563; font-size: 14.5px; }
+  .card .code {
+    background: var(--code); color: var(--codeText); border-radius: 10px; padding: 12px 14px;
+    font-size: 14px; word-break: break-all; margin-bottom: 12px;
+  }
+  .card-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .tip { color: var(--amber); font-size: 13.5px; }
+  .btn {
+    flex: none; border: 0; border-radius: 10px; background: var(--g700); color: #fff; font-weight: 600;
+    padding: 8px 18px; letter-spacing: 2px; cursor: pointer; font-size: 14px;
+  }
+  .btn:hover { background: var(--g800); }
+  .btn:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn.done { background: #0f766e; }
+  mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; }
+  .card .code mark { background: #facc15; color: #1f2937; }
+  .empty { display: none; text-align: center; color: var(--muted); padding: 40px 10px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 10px 20px 34px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translateX(-50%) translateY(20px);
+    background: rgba(17, 24, 39, .92); color: #fff; padding: 10px 22px; border-radius: 999px; font-size: 14px;
+    opacity: 0; pointer-events: none; transition: all .2s ease; z-index: 10; white-space: nowrap; max-width: 92vw;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1000px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 720px) {
+    .wrap { padding: 0 12px; }
+    .head-inner { flex-direction: column; align-items: stretch; padding: 18px 14px; gap: 14px; }
+    h1 { font-size: 22px; }
+    .sub { font-size: 13px; }
+    .search { flex-basis: auto; padding-left: 16px; }
+    .search input { font-size: 16px; letter-spacing: 0; }
+    main.wrap { padding-top: 16px; }
+    .panel { padding: 16px 14px 16px; border-radius: 14px; }
+    .gen-grid { grid-template-columns: 1fr; }
+    .gen-out { flex-direction: column; align-items: stretch; padding: 12px; }
+    .gen-out .btn { width: 100%; padding: 10px; }
+    .chips { gap: 8px; margin: 18px 0 14px; }
+    .chip { padding: 6px 14px; font-size: 14px; letter-spacing: 1px; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .card { padding: 16px; border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap head-inner">
+    <div>
+      <h1>Excel 公式急救箱 · 交互速查台</h1>
+      <p class="sub">离线单文件即开即用 · 兼容 Excel &amp; WPS · 搜索关键词一键复制，告别死记硬背</p>
+    </div>
+    <label class="search" for="q">
+      <input id="q" type="search" autocomplete="off" placeholder="搜场景：匹配 / 去重 / 工龄 / 身份证 / 报错…" aria-label="搜索公式">
+      <span class="badge" id="count">28 条公式</span>
+    </label>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-labelledby="gen-title">
+    <h2 id="gen-title">⚡ 填空式公式生成器（输入你的列号，一键复制成品公式）</h2>
+    <div class="gen-grid" id="gen-fields">
+      <div class="field">
+        <label for="tpl">选择公式模板</label>
+        <select id="tpl"></select>
+      </div>
+    </div>
+    <div class="gen-out">
+      <div class="code mono" id="gen-result"></div>
+      <button class="btn" id="gen-copy" type="button">复制公式</button>
+    </div>
+    <p class="gen-note" id="gen-note"></p>
+  </section>
+
+  <nav class="chips" id="chips" aria-label="按场景筛选"></nav>
+  <section class="grid" id="grid" aria-live="polite"></section>
+  <div class="empty" id="empty">没找到相关公式，换个关键词试试（如：匹配、求和、身份证、到期）</div>
+</main>
+
+<footer>共 28 条职场高频公式 · 全部为经典兼容函数（Excel 2010 及以上 / Mac Excel / WPS 通用）· 公式中的列号、区域请按你自己的表格修改</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var CATS = ["查数匹配", "条件统计", "查重清洗", "日期工龄", "证件文本", "排名评级", "报错排查"];
+
+  var FORMULAS = [
+    { cat: "查数匹配", title: "防报错精准匹配 (VLOOKUP)", desc: "跨表根据编号/姓名带回信息，找不到不显示丑陋 #N/A。",
+      f: '=IFERROR(VLOOKUP(A2,Sheet2!$A:$D,2,0),"未找到")', tip: "第4参数务必写 0 (精确匹配)", kw: "查找 查数 跨表 带出 匹配 vlookup iferror" },
+    { cat: "查数匹配", title: "双向万能匹配 (INDEX+MATCH)", desc: "突破 VLOOKUP 只能往右查的限制，从右往左也能查。",
+      f: '=IFERROR(INDEX(Sheet2!$A:$A,MATCH(B2,Sheet2!$C:$C,0)),"")', tip: "改表插列也不会错位", kw: "反向查找 逆向 从右往左 index match" },
+    { cat: "查数匹配", title: "多条件组合查数", desc: "同时满足「部门+姓名」匹配唯一记录（旧版可用辅助列法）。",
+      f: '=IFERROR(VLOOKUP(A2&B2,Sheet2!$A:$E,4,0),"")', tip: "底表A列提前合并两列作为辅助列", kw: "双条件 多条件查找 重名 辅助列" },
+    { cat: "查数匹配", title: "模糊包含匹配", desc: "根据简称匹配包含该词的全称记录。",
+      f: '=IFERROR(VLOOKUP("*"&A2&"*",Sheet2!$A:$B,2,0),"未匹配")', tip: "前后加 * 通配符", kw: "模糊查找 关键词 简称 通配符 包含" },
+
+    { cat: "条件统计", title: "单条件求和 (SUMIF)", desc: "统计指定部门/人员的销售总额。",
+      f: "=SUMIF($A$2:$A$100,E2,$C$2:$C$100)", tip: "E2 为要统计的条件值", kw: "求和 汇总 按部门 sumif" },
+    { cat: "条件统计", title: "多条件求和 (SUMIFS)", desc: "按「区域 + 渠道 + 月份」同时汇总金额。",
+      f: "=SUMIFS($C:$C,$A:$A,F2,$B:$B,G2)", tip: "求和列放在第 1 参数！", kw: "多条件求和 汇总 sumifs 区域 月份" },
+    { cat: "条件统计", title: "多条件计数 (COUNTIFS)", desc: "统计某部门达标人数、某渠道订单数。",
+      f: '=COUNTIFS($B:$B,"市场部",$D:$D,"达标")', tip: "条件可写文字，也可引用单元格", kw: "计数 统计人数 个数 countifs" },
+    { cat: "条件统计", title: "多条件平均 (AVERAGEIFS)", desc: "按部门+月份求平均业绩，没有数据时不报错。",
+      f: "=IFERROR(AVERAGEIFS($C:$C,$A:$A,F2,$B:$B,G2),0)", tip: "无符合数据会报 #DIV/0!，外层套 IFERROR", kw: "平均值 平均数 averageifs" },
+    { cat: "条件统计", title: "日期区间求和", desc: "统计某段时间（如本月 1 日~15 日）内的金额。",
+      f: '=SUMIFS($C:$C,$D:$D,">="&F2,$D:$D,"<="&G2)', tip: "比较符号加引号，再用 & 连接日期单元格", kw: "时间段 起止日期 按月 区间 求和" },
+
+    { cat: "查重清洗", title: "重复项标记", desc: "第一次出现标「首次」，之后出现标「重复」，筛选后一键删除。",
+      f: '=IF(COUNTIF($A$2:A2,A2)>1,"重复","首次")', tip: "区域起点加 $ 锁定，终点不锁", kw: "查重 去重 重复 countif 标记" },
+    { cat: "查重清洗", title: "出现次数统计", desc: "统计每个值在整列出现几次，大于 1 就是重复。",
+      f: "=COUNTIF($A:$A,A2)", tip: "配合条件格式可整行标红", kw: "查重 去重 次数 标红 条件格式" },
+    { cat: "查重清洗", title: "去首尾空格与不可见字符", desc: "清掉多余空格、换行，解决“看着一样却匹配不上”。",
+      f: "=TRIM(CLEAN(A2))", tip: '全角空格再套 SUBSTITUTE(…,"　","")', kw: "清洗 空格 换行 trim clean 匹配不上" },
+    { cat: "查重清洗", title: "统计不重复个数", desc: "名单去重后一共有多少个不同的值。",
+      f: "=SUMPRODUCT(1/COUNTIF(A2:A100,A2:A100))", tip: "区域内不能有空白单元格", kw: "去重 唯一值 不重复 计数 sumproduct" },
+
+    { cat: "日期工龄", title: "整年工龄计算", desc: "根据入职日期自动算到今天满几年，每天自动更新。",
+      f: '=DATEDIF(B2,TODAY(),"Y")', tip: '"Y" 年 / "M" 月 / "D" 天', kw: "工龄 年限 入职 datedif today" },
+    { cat: "日期工龄", title: "工龄精确到月", desc: "显示为「4年7个月」这样的格式。",
+      f: '=DATEDIF(B2,TODAY(),"Y")&"年"&DATEDIF(B2,TODAY(),"YM")&"个月"', tip: '"YM" = 忽略年份后剩余的月数', kw: "工龄 几年几个月 司龄" },
+    { cat: "日期工龄", title: "合同到期日", desc: "按签订日期 + 合同月数自动推算到期日。",
+      f: "=EDATE(B2,C2)-1", tip: "结果单元格要设为日期格式", kw: "到期 合同 试用期 edate 推算日期" },
+    { cat: "日期工龄", title: "到期提醒预警", desc: "已过期、30 天内即将到期自动标注。",
+      f: '=IF(D2<TODAY(),"已到期",IF(D2-TODAY()<=30,"即将到期","正常"))', tip: "30 改成 60 就是提前两个月提醒", kw: "到期 提醒 预警 合同 续签" },
+
+    { cat: "证件文本", title: "身份证提取出生日期", desc: "从 18 位身份证号取出出生年月日。",
+      f: '=TEXT(MID(A2,7,8),"0000-00-00")', tip: "身份证列须为文本格式", kw: "身份证 生日 出生日期 mid text" },
+    { cat: "证件文本", title: "身份证判断性别", desc: "第 17 位奇数为男、偶数为女。",
+      f: '=IF(MOD(MID(A2,17,1),2)=1,"男","女")', tip: "MOD 取除以 2 的余数", kw: "身份证 性别 男女 mod" },
+    { cat: "证件文本", title: "身份证计算年龄", desc: "直接得到周岁年龄，每天自动更新。",
+      f: '=DATEDIF(DATE(MID(A2,7,4),MID(A2,11,2),MID(A2,13,2)),TODAY(),"Y")', tip: "DATE 把年月日拼成真正的日期", kw: "身份证 年龄 周岁 datedif" },
+    { cat: "证件文本", title: "手机号中间脱敏", desc: "隐藏中间 4 位，保护客户隐私。",
+      f: '=REPLACE(A2,4,4,"****")', tip: "从第 4 位起替换 4 个字符", kw: "脱敏 打码 隐藏 手机号 replace 隐私" },
+    { cat: "证件文本", title: "姓名脱敏", desc: "只保留姓氏，其余用 * 代替。",
+      f: '=LEFT(A2,1)&REPT("*",LEN(A2)-1)', tip: "复姓把两处 1 都改成 2", kw: "脱敏 打码 姓名 隐私 rept" },
+    { cat: "证件文本", title: "按分隔符拆分取前段", desc: "从「姓名-部门-工号」中取出姓名。",
+      f: '=LEFT(A2,FIND("-",A2)-1)', tip: '把 "-" 换成你的分隔符', kw: "拆分 分列 截取 文本 left find" },
+
+    { cat: "排名评级", title: "自动排名 (RANK)", desc: "按业绩/分数从高到低自动排出名次。",
+      f: "=RANK(C2,$C$2:$C$50,0)", tip: "0 降序，1 升序；区域加 $", kw: "排名 名次 排序 rank" },
+    { cat: "排名评级", title: "绩效分档 (嵌套 IF)", desc: "按分数段评 A/B/C/D 等级。",
+      f: '=IF(C2>=90,"A",IF(C2>=75,"B",IF(C2>=60,"C","D")))', tip: "从高分往低分依次判断", kw: "评级 等级 绩效 分档 嵌套if 考核" },
+    { cat: "排名评级", title: "区间阶梯匹配 (LOOKUP)", desc: "按分数/金额区间返回等级或提成比例。",
+      f: '=LOOKUP(C2,{0,60,75,90},{"D","C","B","A"})', tip: "区间下限必须从小到大排列", kw: "阶梯 提成 区间 等级 lookup 绩效" },
+
+    { cat: "报错排查", title: "除零防报错", desc: "除数为 0 或空白时显示 0，而不是 #DIV/0!。",
+      f: "=IFERROR(B2/C2,0)", tip: "排查阶段先别套 IFERROR", kw: "报错 除以0 div/0 iferror 错误" },
+    { cat: "报错排查", title: "忽略错误值求和", desc: "列中混有 #N/A 等错误值时照样求和。",
+      f: '=SUMIF(C2:C100,"<9E307")', tip: "9E307 是接近 Excel 上限的极大数", kw: "报错 错误值 n/a 求和 忽略" }
+  ];
+
+  /* ---------- 填空式生成器 ---------- */
+  var COLS_RE = /^\$?[A-Za-z]{1,3}\$?\d+$/;
+  var TEMPLATES = [
+    { name: "防报错 VLOOKUP 匹配", fields: [
+        { k: "v", label: "查找值单元格", def: "A2" },
+        { k: "r", label: "底表区域", def: "Sheet2!$A$2:$D$100" },
+        { k: "n", label: "返回第几列", def: "2", num: true },
+        { k: "e", label: "找不到时显示", def: "未找到", text: true }],
+      build: function (p) { return "=IFERROR(VLOOKUP(" + p.v + "," + p.r + "," + p.n + ",0)," + q(p.e) + ")"; },
+      note: "底表区域的第 1 列必须是查找值所在列；返回第几列从底表区域第 1 列开始数。" },
+    { name: "INDEX+MATCH 反向查找", fields: [
+        { k: "ret", label: "要返回的列", def: "Sheet2!$A:$A" },
+        { k: "v", label: "查找值单元格", def: "B2" },
+        { k: "col", label: "查找值所在列", def: "Sheet2!$C:$C" }],
+      build: function (p) { return "=IFERROR(INDEX(" + p.ret + ",MATCH(" + p.v + "," + p.col + ",0)),\"\")"; },
+      note: "返回列在查找列左边也能查；两列的起止行要一致（都用整列最省心）。" },
+    { name: "SUMIFS 多条件求和", fields: [
+        { k: "sum", label: "求和列", def: "$C:$C" },
+        { k: "c1", label: "条件列 1", def: "$A:$A" },
+        { k: "v1", label: "条件 1（单元格或文字）", def: "F2" },
+        { k: "c2", label: "条件列 2（可留空）", def: "$B:$B", optional: true },
+        { k: "v2", label: "条件 2（可留空）", def: "G2", optional: true }],
+      build: function (p) {
+        var s = "=SUMIFS(" + p.sum + "," + p.c1 + "," + crit(p.v1);
+        if (p.c2 || p.v2) {
+          if (!p.c2 || !p.v2) { throw new Error("条件列 2 和 条件 2 要么都填，要么都留空"); }
+          s += "," + p.c2 + "," + crit(p.v2);
+        }
+        return s + ")";
+      },
+      note: "条件填单元格（如 F2）直接引用；填文字（如 华东）自动加引号；填 >=1000 这类比较也可以。" },
+    { name: "COUNTIF 重复项标记", fields: [
+        { k: "first", label: "数据第一个单元格", def: "A2", cell: true }],
+      build: function (p) {
+        var m = p.first.replace(/\$/g, "").match(/^([A-Za-z]{1,3})(\d+)$/);
+        var col = m[1].toUpperCase(), row = m[2];
+        return "=IF(COUNTIF($" + col + "$" + row + ":" + col + row + "," + col + row + ")>1,\"重复\",\"首次\")";
+      },
+      note: "公式填在数据第一行旁边，然后向下拖动填充。" },
+    { name: "DATEDIF 工龄/年龄", fields: [
+        { k: "d", label: "开始日期单元格", def: "B2", cell: true },
+        { k: "u", label: "计算单位", def: "Y", options: [["Y", "整年"], ["M", "整月"], ["D", "天数"]] }],
+      build: function (p) { return "=DATEDIF(" + p.d + ",TODAY(),\"" + p.u + "\")"; },
+      note: "开始日期必须是真正的日期格式（不是文本），且不能晚于今天。" },
+    { name: "合同到期预警", fields: [
+        { k: "d", label: "到期日单元格", def: "D2", cell: true },
+        { k: "n", label: "提前几天提醒", def: "30", num: true }],
+      build: function (p) { return "=IF(" + p.d + "<TODAY(),\"已到期\",IF(" + p.d + "-TODAY()<=" + p.n + ",\"即将到期\",\"正常\"))"; },
+      note: "配合条件格式给「即将到期」「已到期」标色，提醒更醒目。" },
+    { name: "身份证提取出生日期", fields: [
+        { k: "c", label: "身份证号单元格", def: "A2", cell: true }],
+      build: function (p) { return "=TEXT(MID(" + p.c + ",7,8),\"0000-00-00\")"; },
+      note: "身份证列请设为文本格式，否则后 3 位会变成 0。" },
+    { name: "手机号中间 4 位脱敏", fields: [
+        { k: "c", label: "手机号单元格", def: "A2", cell: true }],
+      build: function (p) { return "=REPLACE(" + p.c + ",4,4,\"****\")"; },
+      note: "结果如 138****0000；手机号中间有空格/横杠时先用 SUBSTITUTE 去掉。" },
+    { name: "RANK 自动排名", fields: [
+        { k: "c", label: "分数单元格", def: "C2", cell: true },
+        { k: "r", label: "排名区域（加 $ 锁定）", def: "$C$2:$C$50" },
+        { k: "o", label: "排序方式", def: "0", options: [["0", "降序（分高排前）"], ["1", "升序（数小排前）"]] }],
+      build: function (p) { return "=RANK(" + p.c + "," + p.r + "," + p.o + ")"; },
+      note: "排名区域一定要加 $ 锁定，否则向下拖动后区域会跑偏。" }
+  ];
+
+  function q(s) { return "\"" + String(s).replace(/"/g, "\"\"") + "\""; }
+  function crit(v) {
+    if (COLS_RE.test(v) || /^[A-Za-z0-9_]+!\$?[A-Za-z]{1,3}\$?\d+$/.test(v)) { return v; }
+    if (/^-?\d+(\.\d+)?$/.test(v)) { return v; }
+    return q(v);
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var tplSel = $("tpl"), genFields = $("gen-fields"), genResult = $("gen-result"), genCopy = $("gen-copy"), genNote = $("gen-note");
+  var currentFormula = "";
+
+  TEMPLATES.forEach(function (t, i) {
+    var o = document.createElement("option");
+    o.value = String(i); o.textContent = t.name; tplSel.appendChild(o);
+  });
+
+  function renderFields() {
+    var tplIndex = +tplSel.value;
+    var t = TEMPLATES[tplIndex];
+    if (document.activeElement && genFields.contains(document.activeElement)) { document.activeElement.blur(); }
+    Array.prototype.slice.call(genFields.querySelectorAll(".field.dyn")).forEach(function (n) { n.remove(); });
+    t.fields.forEach(function (fd) {
+      var wrap = document.createElement("div");
+      wrap.className = "field dyn";
+      var id = "f_" + fd.k;
+      var lab = document.createElement("label");
+      lab.htmlFor = id; lab.textContent = fd.label;
+      var el;
+      if (fd.options) {
+        el = document.createElement("select");
+        fd.options.forEach(function (op) {
+          var o = document.createElement("option"); o.value = op[0]; o.textContent = op[1]; el.appendChild(o);
+        });
+        el.value = fd.def;
+      } else {
+        el = document.createElement("input");
+        el.type = "text"; el.value = fd.def; el.placeholder = fd.def;
+        el.autocomplete = "off"; el.spellcheck = false;
+        if (fd.num) { el.inputMode = "numeric"; }
+      }
+      el.id = id; el.dataset.k = fd.k;
+      var onEdit = function () { if (+tplSel.value === tplIndex) { buildFormula(); } };
+      el.addEventListener("input", onEdit);
+      el.addEventListener("change", onEdit);
+      wrap.appendChild(lab); wrap.appendChild(el);
+      genFields.appendChild(wrap);
+    });
+    genNote.textContent = "💡 " + t.note;
+    buildFormula();
+  }
+
+  function buildFormula() {
+    var t = TEMPLATES[+tplSel.value];
+    var p = {}, missing = [], bad = [];
+    t.fields.forEach(function (fd) {
+      var v = ($("f_" + fd.k).value || "").trim();
+      if (!fd.text) { v = v.replace(/\s+/g, ""); }
+      p[fd.k] = v;
+      if (!v && !fd.optional) { missing.push(fd.label); return; }
+      if (v && fd.num && !/^\d+$/.test(v)) { bad.push(fd.label + " 需填正整数"); }
+      if (v && fd.cell && !COLS_RE.test(v)) { bad.push(fd.label + " 需填单元格地址，如 A2"); }
+    });
+    var msg = "";
+    if (missing.length) { msg = "请填写：" + missing.join("、"); }
+    else if (bad.length) { msg = bad.join("；"); }
+    else {
+      try { currentFormula = t.build(p); }
+      catch (e) { msg = e.message; }
+    }
+    if (msg) {
+      currentFormula = "";
+      genResult.textContent = "⚠ " + msg;
+      genResult.classList.add("warn");
+      genCopy.disabled = true;
+    } else {
+      genResult.textContent = currentFormula;
+      genResult.classList.remove("warn");
+      genCopy.disabled = false;
+    }
+  }
+
+  tplSel.addEventListener("change", renderFields);
+  genCopy.addEventListener("click", function () { if (currentFormula) { copy(currentFormula, genCopy, "复制公式"); } });
+
+  /* ---------- 卡片 + 搜索 + 分类 ---------- */
+  var grid = $("grid"), chipsBox = $("chips"), countEl = $("count"), emptyEl = $("empty"), qInput = $("q");
+  var activeCat = "全部";
+
+  ["全部"].concat(CATS).forEach(function (c) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip" + (c === "全部" ? " on" : ""); b.textContent = c; b.dataset.cat = c;
+    b.addEventListener("click", function () {
+      activeCat = c;
+      Array.prototype.forEach.call(chipsBox.children, function (x) { x.classList.toggle("on", x.dataset.cat === c); });
+      render();
+    });
+    chipsBox.appendChild(b);
+  });
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function hl(s, words) {
+    var out = esc(s);
+    words.forEach(function (w) {
+      var ew = esc(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (!ew) { return; }
+      out = out.replace(new RegExp("(" + ew + ")(?![^<]*>)", "gi"), "<mark>$1</mark>");
+    });
+    return out;
+  }
+
+  function render() {
+    var words = qInput.value.trim().toLowerCase().split(/[\s,，、/]+/).filter(Boolean);
+    var shown = 0;
+    grid.innerHTML = "";
+    FORMULAS.forEach(function (it, idx) {
+      if (activeCat !== "全部" && it.cat !== activeCat) { return; }
+      var hay = (it.title + " " + it.desc + " " + it.f + " " + it.tip + " " + it.cat + " " + it.kw).toLowerCase();
+      for (var i = 0; i < words.length; i++) { if (hay.indexOf(words[i]) === -1) { return; } }
+      shown++;
+      var card = document.createElement("article");
+      card.className = "card"; card.dataset.id = String(idx + 1);
+      card.innerHTML =
+        '<div class="card-top"><h3>' + hl(it.title, words) + '</h3><span class="tag">' + esc(it.cat) + '</span></div>' +
+        '<p class="desc">' + hl(it.desc, words) + '</p>' +
+        '<div class="code mono">' + hl(it.f, words) + '</div>' +
+        '<div class="card-foot"><span class="tip">💡 ' + hl(it.tip, words) + '</span>' +
+        '<button class="btn" type="button">复制</button></div>';
+      var btn = card.querySelector(".btn");
+      btn.addEventListener("click", function () { copy(it.f, btn, "复制"); });
+      grid.appendChild(card);
+    });
+    var filtered = words.length || activeCat !== "全部";
+    countEl.textContent = filtered ? (shown + " / " + FORMULAS.length + " 条") : (FORMULAS.length + " 条公式");
+    emptyEl.style.display = shown ? "none" : "block";
+  }
+
+  qInput.addEventListener("input", render);
+
+  /* ---------- 复制（file:// 下自动降级） ---------- */
+  var toastEl = $("toast"), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1600);
+  }
+  function legacyCopy(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copy(text, btn, label) {
+    function done(ok) {
+      if (ok) {
+        btn.textContent = "已复制 ✓"; btn.classList.add("done");
+        toast("已复制，去表格里粘贴即可");
+        setTimeout(function () { btn.textContent = label; btn.classList.remove("done"); }, 1500);
+      } else {
+        toast("浏览器不允许自动复制，请长按/选中公式手动复制");
+      }
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  renderFields();
+  render();
+  if (FORMULAS.length !== 28) { throw new Error("公式条数应为 28，实际 " + FORMULAS.length); }
+})();
+</script>
+</body>
+</html>
