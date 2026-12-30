@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<title>2027 跨年专属烟花 · 送给最想一起跨年的人</title>
-<meta name="description" content="免费在线生成 2027 跨年专属名字烟花与互动情书，一键生成链接发给 TA。" />
+<title>2027 跨年专属烟花 · 输入名字夜空绽放 · 在线免费生成</title>
+<meta name="description" content="2027 跨年专属烟花与互动情书免费在线生成器：输入对方名字在夜空炸出名字烟花、带2027跨年实时倒计时与点不到的逃跑表白按钮，10秒生成专属链接发给TA。" />
+<meta name="keywords" content="2027跨年烟花,跨年倒计时网页,跨年表白网页,名字烟花,HTML5烟花,逃跑按钮表白,免费在线生成" />
+<meta property="og:title" content="为你准备了一场 2027 跨年专属烟花 🎆" />
+<meta property="og:description" content="点开看看夜空里写着谁的名字 · 2027 跨年倒计时与秘密信件" />
 <style>
   :root,
   [data-theme="gold"] {
@@ -436,7 +439,7 @@
     font-size: 14px; font-weight: 900; color: var(--accent);
   }
   .pro-price {
-    padding: 2px 9px; border-radius: 999px;
+    padding: 2px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; margin-left: 8px;
     background: var(--btn-bg); color: var(--btn-fg); font-size: 12px; font-weight: 900;
   }
   .pro-list {
@@ -450,6 +453,36 @@
   }
   .btn-pro-main { background: var(--btn-bg); color: var(--btn-fg); }
   .btn-pro-sub { background: rgba(255,255,255,0.10); color: var(--accent); border: 1px solid var(--border); }
+
+  /* Tip / Reward QR Modal */
+  .tip-box {
+    margin-top: 12px; padding: 16px 14px; border-radius: 18px;
+    background: linear-gradient(155deg, rgba(255, 250, 235, 0.10), rgba(245, 158, 11, 0.06));
+    border: 1px solid rgba(253, 230, 138, 0.36);
+    text-align: center;
+  }
+  .tip-title { font-size: 16px; font-weight: 900; color: var(--accent); }
+  .tip-desc { margin-top: 6px; font-size: 12px; line-height: 1.65; color: var(--muted); }
+  .tip-qr-frame {
+    margin: 12px auto 8px; width: 220px; height: 220px; padding: 8px;
+    border-radius: 16px; background: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tip-qr-img {
+    width: 100%; height: 100%; object-fit: contain; border-radius: 10px;
+    display: block; pointer-events: auto;
+    user-select: auto; -webkit-user-select: auto; -webkit-touch-callout: default;
+  }
+  .tip-hint {
+    font-size: 11px; color: #fde68a; font-weight: 700; letter-spacing: 0.3px;
+  }
+  .share-tip-cta {
+    width: 100%; margin-top: 8px; padding: 9px 12px; border-radius: 10px;
+    border: 1px dashed rgba(253, 230, 138, 0.55);
+    background: rgba(253, 230, 138, 0.10); color: var(--accent);
+    font-size: 12px; font-weight: 800; cursor: pointer;
+  }
 
   /* Toast */
   .toast {
@@ -510,7 +543,7 @@
       <button class="dock-btn accent" id="makeBtn">✨ 我也做一个</button>
     </div>
     <div class="viral-strip" id="upgradeStrip">
-      想要<strong>加合照照片墙 / 音乐 / 去角标离线版</strong>点这里 →
+      ☕ 好玩请喝奶茶 / <strong>加合照照片墙 · 离线版</strong>点这里 →
     </div>
   </div>
 
@@ -534,7 +567,7 @@
 
       <div style="margin-top:16px;display:flex;gap:8px;">
         <button class="btn-sm btn-preview" id="letterMakeBtn" style="border-radius:999px;">✨ 回赠 TA 一份烟花</button>
-        <button class="btn-sm btn-pro-main" id="letterUpgradeBtn" style="border-radius:999px;">📸 定制加合照版</button>
+        <button class="btn-sm btn-pro-main" id="letterUpgradeBtn" style="border-radius:999px;">☕ 赞赏 / 加合照版</button>
       </div>
     </div>
   </div>
@@ -543,7 +576,7 @@
   <div class="modal-backdrop" id="studioModal">
     <div class="modal-card">
       <button class="modal-close" data-close="studioModal" aria-label="关闭">×</button>
-      <div class="studio-title">10 秒免费生成你的 2027 专属烟花</div>
+      <div class="studio-title">10 秒生成 2027 专属烟花</div>
       <div class="studio-sub">无需注册下载 · 生成链接直接发微信/朋友圈，TA 点开就能在夜空看到自己名字</div>
 
       <div class="presets" id="presetBar">
@@ -598,21 +631,55 @@
           <button class="btn-sm btn-copy" id="copyLinkBtn">📋 复制专属链接</button>
           <button class="btn-sm btn-preview" id="previewMineBtn">👀 立即预览</button>
         </div>
+        <button class="share-tip-cta" id="shareTipBtn">☕ 免费工具好用？点此赞赏请作者喝杯跨年奶茶</button>
       </div>
 
       <div class="pro-card" id="proCard">
         <div class="pro-head">
-          <span>💎 升级「典藏照片墙离线版」</span>
+          <span>💎 升级「典藏照片墙离线版」/ 赞赏支持</span>
           <span class="pro-price">¥3.99 起</span>
         </div>
         <ul class="pro-list">
           <li>📸 支持加入 <b>1–6 张合照照片墙</b>，随烟花轮播回忆（免费链接装不下照片）</li>
           <li>🎵 可配专属音乐 + 去掉底部制作角标 + <b>永久离线 HTML 单文件</b>保存不失效</li>
-          <li>🤝 不会改？拍下直接发文字和照片，5 分钟人工帮你改好发成品</li>
+          <li>☕ 免费版觉得好玩，也欢迎直接扫码请作者喝杯跨年热奶茶</li>
         </ul>
         <div class="pro-actions">
-          <button class="btn-pro btn-pro-main" id="copyXianyuBtn">📋 复制闲鱼商品名去拍</button>
-          <a class="btn-pro btn-pro-sub" id="openXianyuLink" href="https://www.goofish.com/item?id=1112698508275" target="_blank" rel="noopener">直达闲鱼商品 ↗</a>
+          <button class="btn-pro btn-pro-main" id="openTipFromStudioBtn">☕ 微信赞赏支持</button>
+          <button class="btn-pro btn-pro-sub" id="copyXianyuBtn">📋 闲鱼拍合照版</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tip / Sponsor + Pro Upgrade modal -->
+  <div class="modal-backdrop" id="tipModal">
+    <div class="modal-card">
+      <button class="modal-close" data-close="tipModal" aria-label="关闭">×</button>
+      <div class="studio-title">支持小工具 · 2027 新年快乐</div>
+      <div class="studio-sub">在线生成永久免费；如果你的 2027 跨年多了一份浪漫，欢迎随心支持</div>
+
+      <div class="tip-box">
+        <div class="tip-title">☕ 请作者喝杯跨年热奶茶</div>
+        <div class="tip-desc">随心赞赏 ¥1.88 / ¥3.99 / ¥6.66 · 每一份鼓励都能让工具一直免费跑下去</div>
+        <div class="tip-qr-frame">
+          <img class="tip-qr-img" src="./reward-qr.jpg" alt="微信赞赏码" />
+        </div>
+        <div class="tip-hint">👆 微信内长按上方二维码直接识别 · 手机截图也可扫</div>
+      </div>
+
+      <div class="pro-card" style="margin-top:12px;">
+        <div class="pro-head">
+          <span>📸 定制「合照照片墙 + 音乐离线版」</span>
+          <span class="pro-price">¥3.99 起</span>
+        </div>
+        <ul class="pro-list">
+          <li>把你们的 <b>1–6 张合照</b>做进烟花夜空 + 专属音乐 + 去角标离线保存</li>
+          <li>拍下站内发文字与照片，当天交付手机/电脑通用成品</li>
+        </ul>
+        <div class="pro-actions">
+          <button class="btn-pro btn-pro-main" id="tipCopyXianyuBtn">📋 复制闲鱼商品名</button>
+          <a class="btn-pro btn-pro-sub" href="https://www.goofish.com/item?id=1112698508275" target="_blank" rel="noopener">直达闲鱼 ↗</a>
         </div>
       </div>
     </div>
@@ -1264,9 +1331,20 @@
   });
   document.getElementById("letterUpgradeBtn").addEventListener("click", () => {
     closeModal("letterModal");
-    openStudio(true);
+    openModal("tipModal");
   });
-  document.getElementById("upgradeStrip").addEventListener("click", () => openStudio(true));
+  document.getElementById("upgradeStrip").addEventListener("click", () => openModal("tipModal"));
+  document.getElementById("shareTipBtn").addEventListener("click", () => {
+    closeModal("studioModal");
+    openModal("tipModal");
+  });
+  document.getElementById("openTipFromStudioBtn").addEventListener("click", () => {
+    closeModal("studioModal");
+    openModal("tipModal");
+  });
+  document.getElementById("tipCopyXianyuBtn").addEventListener("click", () => {
+    copyText(XIANYU_ITEM_TITLE, "✅ 已复制闲鱼商品名，打开闲鱼粘贴搜索即可");
+  });
 
   /* ========= Studio Form Logic ========= */
   let selectedTheme = cfg.th;
