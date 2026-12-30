@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dandelion-promise520.github.io/xy-files/sitemap.xml
